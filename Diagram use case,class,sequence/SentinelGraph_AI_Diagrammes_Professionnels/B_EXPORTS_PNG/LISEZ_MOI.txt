@@ -1,1 +1,0 @@
-Dossier vide : exports PNG non générés (rendu draw.io bloqué dans l'environnement). Exporter depuis draw.io, voir README_FR.md.
