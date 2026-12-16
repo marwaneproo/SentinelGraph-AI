@@ -1,0 +1,1 @@
+Dossier vide : exports SVG non générés. Exporter depuis draw.io, voir README_FR.md.

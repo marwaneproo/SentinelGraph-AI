@@ -1,0 +1,214 @@
+# Flèches à vérifier (généré depuis les fichiers .drawio)
+
+Pour chaque connecteur : type, source → destination et sémantique. La pointe est toujours du côté de la destination citée.
+
+## Figure 3 (25 connecteurs)
+- [rel] «include» : Simuler une attaque → Ingérer un journal de sécurité (flèche pointillée, pointe côté Ingérer un journal de sécurité)
+- [rel] «include» : Simuler une attaque → Lancer la détection des menaces (flèche pointillée, pointe côté Lancer la détection des menaces)
+- [rel] «extend» : Produire une analyse de repli → Analyser une alerte avec l'IA (flèche pointillée, pointe côté Analyser une alerte avec l'IA)
+- [assoc] association : <b>Viewer</b> — S'authentifier (sans pointe)
+- [assoc] association : <b>Viewer</b> — Consulter le tableau de bord (sans pointe)
+- [assoc] association : <b>Viewer</b> — Consulter et filtrer les journaux (sans pointe)
+- [assoc] association : <b>Viewer</b> — Vérifier l'intégrité d'un journal (sans pointe)
+- [assoc] association : <b>Viewer</b> — Consulter les alertes et leurs preuves (sans pointe)
+- [assoc] association : <b>Viewer</b> — Explorer le graphe de menaces (sans pointe)
+- [assoc] association : <b>Viewer</b> — Consulter les règles de détection (sans pointe)
+- [assoc] association : <b>Viewer</b> — Consulter les serveurs supervisés (sans pointe)
+- [assoc] association : <b>Viewer</b> — Dialoguer avec l'assistant IA (sans pointe)
+- [assoc] association : <b>Viewer</b> — Consulter l'historique des analyses IA (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Ingérer un journal de sécurité (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Simuler une attaque (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Lancer la détection des menaces (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Traiter une alerte (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Analyser une alerte avec l'IA (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Modifier une règle de détection (sans pointe)
+- [assoc] association : <b>Administrator</b> — Gérer les comptes utilisateurs (consulter, créer) (sans pointe)
+- [assoc] association : <b>Administrator</b> — Gérer les serveurs (enregistrer, supprimer) (sans pointe)
+- [gen] généralisation d'acteurs : <b>Security Analyst</b> → <b>Viewer</b> (triangle creux côté acteur général)
+- [gen] généralisation d'acteurs : <b>Administrator</b> → <b>Security Analyst</b> (triangle creux côté acteur général)
+- [assoc] association : Ollama — Analyser une alerte avec l'IA
+- [assoc] association : Neo4j — Explorer le graphe de menaces
+
+## Figure 4 (25 connecteurs)
+- [rel] «include» : Simuler une attaque → Ingérer un journal de sécurité (flèche pointillée, pointe côté Ingérer un journal de sécurité)
+- [rel] «include» : Simuler une attaque → Lancer la détection des menaces (flèche pointillée, pointe côté Lancer la détection des menaces)
+- [rel] «extend» : Produire une analyse de repli → Analyser une alerte avec l'IA (flèche pointillée, pointe côté Analyser une alerte avec l'IA)
+- [assoc] association : <b>Administrator</b> — Consulter les comptes utilisateurs (sans pointe)
+- [assoc] association : <b>Administrator</b> — Créer un compte utilisateur (sans pointe)
+- [assoc] association : <b>Administrator</b> — Enregistrer un serveur supervisé (sans pointe)
+- [assoc] association : <b>Administrator</b> — Supprimer un serveur supervisé (sans pointe)
+- [assoc] association : <b>Administrator</b> — Ingérer un journal de sécurité (sans pointe)
+- [assoc] association : <b>Administrator</b> — Simuler une attaque (sans pointe)
+- [assoc] association : <b>Administrator</b> — Lancer la détection des menaces (sans pointe)
+- [assoc] association : <b>Administrator</b> — Traiter une alerte (statut, notes, affectation) (sans pointe)
+- [assoc] association : <b>Administrator</b> — Analyser une alerte avec l'IA (sans pointe)
+- [assoc] association : <b>Administrator</b> — Modifier une règle de détection (sans pointe)
+- [assoc] association : <b>Administrator</b> — S'authentifier (sans pointe)
+- [assoc] association : <b>Administrator</b> — Consulter le tableau de bord (sans pointe)
+- [assoc] association : <b>Administrator</b> — Consulter et filtrer les journaux (sans pointe)
+- [assoc] association : <b>Administrator</b> — Vérifier l'intégrité d'un journal (sans pointe)
+- [assoc] association : <b>Administrator</b> — Consulter les alertes (sans pointe)
+- [assoc] association : <b>Administrator</b> — Examiner les preuves d'une alerte (sans pointe)
+- [assoc] association : <b>Administrator</b> — Visualiser le graphe de menaces (sans pointe)
+- [assoc] association : <b>Administrator</b> — Calculer le rayon d'impact (sans pointe)
+- [assoc] association : <b>Administrator</b> — Consulter les règles de détection (sans pointe)
+- [assoc] association : <b>Administrator</b> — Consulter les serveurs supervisés (sans pointe)
+- [assoc] association : <b>Administrator</b> — Dialoguer avec l'assistant IA (sans pointe)
+- [assoc] association : <b>Administrator</b> — Consulter l'historique des analyses IA (sans pointe)
+
+## Figure 5 (21 connecteurs)
+- [rel] «include» : Simuler une attaque → Ingérer un journal de sécurité (flèche pointillée, pointe côté Ingérer un journal de sécurité)
+- [rel] «include» : Simuler une attaque → Lancer la détection des menaces (flèche pointillée, pointe côté Lancer la détection des menaces)
+- [rel] «extend» : Produire une analyse de repli → Analyser une alerte avec l'IA (flèche pointillée, pointe côté Analyser une alerte avec l'IA)
+- [assoc] association : <b>Security Analyst</b> — Ingérer un journal de sécurité (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Simuler une attaque (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Lancer la détection des menaces (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Traiter une alerte (statut, notes, affectation) (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Analyser une alerte avec l'IA (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Modifier une règle de détection (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — S'authentifier (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Consulter le tableau de bord (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Consulter et filtrer les journaux (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Vérifier l'intégrité d'un journal (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Consulter les alertes (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Examiner les preuves d'une alerte (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Visualiser le graphe de menaces (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Calculer le rayon d'impact (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Consulter les règles de détection (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Consulter les serveurs supervisés (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Dialoguer avec l'assistant IA (sans pointe)
+- [assoc] association : <b>Security Analyst</b> — Consulter l'historique des analyses IA (sans pointe)
+
+## Figure 6 (12 connecteurs)
+- [assoc] association : <b>Viewer</b> — S'authentifier (sans pointe)
+- [assoc] association : <b>Viewer</b> — Consulter le tableau de bord (sans pointe)
+- [assoc] association : <b>Viewer</b> — Consulter et filtrer les journaux (sans pointe)
+- [assoc] association : <b>Viewer</b> — Vérifier l'intégrité d'un journal (sans pointe)
+- [assoc] association : <b>Viewer</b> — Consulter les alertes (sans pointe)
+- [assoc] association : <b>Viewer</b> — Examiner les preuves d'une alerte (sans pointe)
+- [assoc] association : <b>Viewer</b> — Visualiser le graphe de menaces (sans pointe)
+- [assoc] association : <b>Viewer</b> — Calculer le rayon d'impact (sans pointe)
+- [assoc] association : <b>Viewer</b> — Consulter les règles de détection (sans pointe)
+- [assoc] association : <b>Viewer</b> — Consulter les serveurs supervisés (sans pointe)
+- [assoc] association : <b>Viewer</b> — Dialoguer avec l'assistant IA (sans pointe)
+- [assoc] association : <b>Viewer</b> — Consulter l'historique des analyses IA (sans pointe)
+
+## Figure 7 (36 connecteurs)
+- [msg] appel : U → L : Saisit username etpassword, soumetle formulaire
+- [msg] appel : L → F : login(username, password)
+- [msg] auto-appel : F : request('/auth/login',POST, JSON)
+- [msg] appel : F → A : POST /api/v1/auth/login{username, password}
+- [msg] appel : A → M : users.find_one({username})
+- [msg] retour : M → A : document utilisateurou None
+- [msg] appel : A → S : verify_password(mot de passe,password_hash)
+- [msg] retour : S → A : True / False
+- [msg] retour : A → F : 401 « Invalid usernameor password »
+- [msg] auto-appel : F : supprime sentinel_token et sentinel_user,émet l'événement auth:unauthorized
+- [msg] retour : F → L : Error « Session expiredor unauthorized »
+- [msg] retour : L → U : affiche le message d'erreur
+- [msg] retour : A → F : 403 « User accountis deactivated »
+- [msg] retour : F → L : Error (detail)
+- [msg] retour : L → U : affiche le message d'erreur
+- [msg] appel : A → M : users.update_one($set last_login)
+- [msg] appel : A → S : create_access_token({sub, role, email})
+- [msg] retour : S → A : JWT signé (claims exp, iat, iss)
+- [msg] appel : A → M : audit_logs.insert_one(LOGIN_SUCCESS)
+- [msg] retour : A → F : 200 {access_token,token_type, role,username, expires_in}
+- [msg] auto-appel : F : localStorage.setItem('sentinel_token', access_token)
+- [msg] appel : F → A : GET /api/v1/auth/meAuthorization: Bearer jeton
+- [msg] appel : A → R : require_any_authenticated(Depends)
+- [msg] appel : R → S : decode_access_token(jeton)
+- [msg] retour : S → R : payload (sub, role, email)
+- [msg] retour : R → A : payload validé
+- [msg] appel : A → M : users.find_one({username: sub})
+- [msg] retour : M → A : document utilisateur
+- [msg] retour : A → F : 200 profil (username,email, full_name, ...)
+- [msg] auto-appel : F : localStorage.setItem('sentinel_user', profil)
+- [msg] retour : F → U : isAuthenticated = true :l'application remplace Login
+- [msg] retour : S → R : HTTPException 401
+- [msg] retour : A → F : 401 « Token has expired »ou « Could not validatecredentials »
+- [msg] auto-appel : F : supprime sentinel_token et sentinel_user,émet l'événement auth:unauthorized
+- [msg] retour : R → A : HTTPException 403
+- [msg] retour : A → F : 403 « Access denied.Required roles : ... »
+
+## Figure 8 (27 connecteurs)
+- [msg] appel : C → A : POST /logs {RawLogInput}Authorization: Bearer jeton
+- [msg] retour : A → C : 401 / 403 / 422
+- [msg] appel : A → L : ingest_log(log_input.model_dump())
+- [msg] auto-appel : L : normalise : event_type et severityen majuscules, valeurs par défaut
+- [msg] auto-appel : L : compute_log_hash (SHA-256)chaîné avec prev_hash
+- [msg] appel : L → M : logs.insert_one(document normalisé)
+- [msg] retour : M → L : inserted_id (_id)
+- [msg] appel : L → N : sync_log_event(document)MERGE IP, Server, SecurityEvent, User
+- [msg] retour : L → A : document normalisé
+- [msg] retour : A → C : 201 Created (document)
+- [msg] appel : C → A : POST /alerts/run-detectionAuthorization: Bearer jeton
+- [msg] retour : A → C : 401 / 403
+- [msg] appel : A → T : run_detection_pipeline()
+- [msg] appel : T → M : logs.find().sort(timestamp, -1).limit(500)
+- [msg] retour : M → T : 500 derniers journaux
+- [msg] retour : T → A : liste vide (pipeline ignoré)
+- [msg] appel : T → M : detection_rules.find({})
+- [msg] retour : M → T : règles configurées
+- [msg] appel : T → R : evaluate_*(journaux,seuil, window_seconds)
+- [msg] retour : R → T : alertes candidates(liste éventuellementvide)
+- [msg] appel : T → M : alerts.find_one(doublon : rule_id, source_ip,target_user, NEW/INVESTIGATING, 15 min)
+- [msg] retour : M → T : alerte existante ou None
+- [msg] appel : T → M : alerts.insert_one(alerte, status = NEW)
+- [msg] appel : T → N : sync_alert(alerte)MERGE Alert, INVOLVES_IP, INVOLVES_USER, OCCURRED_ON
+- [msg] appel : T → M : detection_rules.update_one(last_triggered, trigger_count)
+- [msg] retour : T → A : alertes créées (vide si aucune règle déclenchée)
+- [msg] retour : A → C : 200 {status: success,alerts_generated, alerts}
+
+## Figure 9 (31 connecteurs)
+- [msg] appel : U → W : Clique « Explain Threatwith AI »(handleExplainAI)
+- [msg] appel : W → A : POST /api/v1/ai/analyze{alert_id}, Bearer jeton
+- [msg] retour : A → W : 401 / 403
+- [msg] appel : A → I : analyze_threat(alert_id,custom_query)
+- [msg] appel : I → S : get_alert_by_id(alert_id)
+- [msg] appel : S → M : alerts.find_one({alert_id})
+- [msg] retour : M → S : alerte ou None
+- [msg] retour : S → I : alerte ou None
+- [msg] retour : I → A : « Alert not found »is_fallback = true,non enregistrée
+- [msg] appel : I → S : get_alert_evidence(alert_id)
+- [msg] appel : S → M : logs.find(evidence_log_ids)
+- [msg] retour : M → S : journaux de preuve
+- [msg] retour : S → I : evidence_logs
+- [msg] appel : I → M : ai_analyses.find_one({alert_id})
+- [msg] retour : M → I : analyse existante ou None
+- [msg] retour : I → A : analyse en cache(aucun appel à Ollama)
+- [msg] auto-appel : I : construit le prompt : alerte, règle, IP, utilisateur,serveur, 3 premiers journaux de preuve
+- [msg] appel : I → O : POST {OLLAMA_HOST}/api/generate{model, prompt, format: json, stream: false}  (délai 4 s)
+- [msg] retour : O → I : réponse JSON du modèle
+- [msg] auto-appel : I : structure le résultat : is_fallback = false,model_used = OLLAMA_MODEL
+- [msg] appel : I → M : ai_analyses.insert_one(résultat)
+- [msg] appel : I → S : update_alert(notes =« [AI Analysis Summary] »)
+- [msg] appel : S → M : alerts.update_one($set investigation_notes)
+- [msg] auto-appel : I : _generate_expert_fallback_analysis(selon rule_id) : is_fallback = true
+- [msg] appel : I → M : ai_analyses.insert_one(résultat de repli)
+- [msg] appel : I → S : update_alert(notes =« [AI Analysis Summary(Rule-Grounding)] »)
+- [msg] appel : S → M : alerts.update_one($set investigation_notes)
+- [msg] retour : I → A : analyse (réponse dumodèle ou repli)
+- [msg] appel : A → M : audit_logs.insert_one(AI_INVESTIGATION_RUN, is_fallback)
+- [msg] retour : A → W : 200 AIAnalysisResponse
+- [msg] retour : W → U : affiche le rapport(setAiReport)
+
+## Figure 10 (7 connecteurs)
+- [assoc] navigabilité : Alert → DetectionRule (rule_id), multiplicités 0..* / 1
+- [assoc] navigabilité : AIAnalysis → Alert (alert_id), multiplicités 0..1 / 1
+- [assoc] navigabilité : Alert → SecurityLog (evidence_log_ids), multiplicités 0..* / 0..*
+- [assoc] navigabilité : SecurityLog → Server (server_id), multiplicités 0..* / 0..1
+- [assoc] navigabilité : Alert → Server (server_id), multiplicités 0..* / 0..1
+- [assoc] navigabilité : Alert → User (assigned_to = username), multiplicités 0..* / 0..1
+- [assoc] navigabilité : AuditLog → User (username), multiplicités 0..* / 1
+
+## Figure 11 (9 connecteurs)
+- [rel] (IP)-[:ATTEMPTED_LOGIN {status, timestamp}]->(User)
+- [rel] (IP)-[:GENERATED]->(SecurityEvent)
+- [rel] (User)-[:INVOLVED_IN]->(SecurityEvent)
+- [rel] (SecurityEvent)-[:OCCURRED_ON]->(Server)
+- [rel] (IP)-[:COMMUNICATED_WITH {timestamp}]->(Server)
+- [rel] (User)-[:TARGETED_ON]->(Server)
+- [rel] (Alert)-[:OCCURRED_ON]->(Server)
+- [rel] (Alert)-[:INVOLVES_IP]->(IP)
+- [rel] (Alert)-[:INVOLVES_USER]->(User)
