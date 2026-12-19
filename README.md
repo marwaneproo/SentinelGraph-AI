@@ -78,9 +78,8 @@ This section presents the security intelligence capabilities, including threat i
     </td>
   </tr>
 </table>
-##  AI Security Copilot (Ollama) - Validation & Benchmarks
 
-The embedded Security Copilot (powered locally by **Ollama / `llama3:latest`**) was evaluated against real-world SOC scenarios to validate its reasoning, triage prioritization, and architectural accuracy without hallucinating unsupported capabilities.
+## test capilot
 
 | 1. Alert Prioritization (Exfiltration vs. Brute-Force) | 2. Polyglot Architecture (MongoDB + Neo4j) |
 | :---: | :---: |
