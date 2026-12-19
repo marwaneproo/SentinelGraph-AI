@@ -78,6 +78,21 @@ This section presents the security intelligence capabilities, including threat i
     </td>
   </tr>
 </table>
+## AI Security Copilot (Ollama) — Validation & Benchmarks
+
+The embedded Security Copilot (powered locally by **Ollama / `llama3:latest`**) was evaluated against real-world SOC scenarios to validate its reasoning, triage prioritization, and architectural accuracy without hallucinating unsupported capabilities.
+
+| 1. Alert Prioritization (Exfiltration vs. Brute-Force) | 2. Polyglot Architecture (MongoDB + Neo4j) |
+| :---: | :---: |
+| <img src="photo/test1-ollama.png" alt="Copilot Alert Prioritization Test" width="100%"/> | <img src="photo/test2-ollama.png" alt="Copilot MongoDB and Neo4j Architecture Test" width="100%"/> |
+| *Correctly prioritizes active data exfiltration (A) over firewall-blocked brute-force attempts (B).* | *Accurately explains the synergy between log storage (MongoDB) and graph attack correlation (Neo4j).* |
+
+| 3. SSH Incident Triage & Containment | 4. SIEM Telemetry Limitations (Agent Tampering) |
+| :---: | :---: |
+| <img src="photo/test3-ollama.png" alt="Copilot SSH Triage Test" width="100%"/> | <img src="photo/test4-ollama.png" alt="Copilot SIEM Agent Cutoff Test" width="100%"/> |
+| *Structured 3-step response: alert verification, containment, forensic checks, and false-positive assessment.* | *Identifies data gaps caused by sudden log-agent cutoff and recommends local buffering safeguards.* |
+
+> **Design Note:** The Copilot serves as an **investigation and decision-support assistant** under human-in-the-loop oversight. Deterministic detection, alert generation, and log ingestion remain strictly decoupled from the LLM layer.
 
 ---
 
