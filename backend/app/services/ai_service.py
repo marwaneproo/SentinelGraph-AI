@@ -1,4 +1,5 @@
 import json
+import os
 from datetime import datetime, timezone
 from typing import Dict, Any, List, Optional
 import httpx
@@ -7,6 +8,9 @@ from backend.app.config import settings
 from backend.app.core.logging import siem_logger
 from backend.app.services.alert_service import alert_service
 from backend.app.db.mongodb import mongo_manager
+
+OLLAMA_TIMEOUT = httpx.Timeout(connect=10.0, read=120.0, write=30.0, pool=10.0)
+
 
 class AIService:
     async def analyze_threat(self, alert_id: str, custom_query: Optional[str] = None) -> Dict[str, Any]:
@@ -31,8 +35,7 @@ class AIService:
             }
 
         evidence_logs = await alert_service.get_alert_evidence(alert_id)
-        
-        # Check if an analysis already exists in cache/mongodb
+
         ai_col = mongo_manager.get_collection("ai_analyses")
         cached = await ai_col.find_one({"alert_id": alert_id})
         if cached:
@@ -40,16 +43,13 @@ class AIService:
                 cached["_id"] = str(cached["_id"])
             return cached
 
-        # Attempt Ollama inference
         ollama_response = await self._call_ollama_investigation(alert, evidence_logs, custom_query)
         if ollama_response:
             ollama_response["alert_id"] = alert_id
             await ai_col.insert_one(ollama_response)
-            # Update alert with summary
             await alert_service.update_alert(alert_id, notes=f"[AI Analysis Summary]: {ollama_response['summary']}")
             return ollama_response
 
-        # Fallback to expert cybersecurity heuristic engine
         fallback_analysis = self._generate_expert_fallback_analysis(alert, evidence_logs)
         fallback_analysis["alert_id"] = alert_id
         await ai_col.insert_one(fallback_analysis)
@@ -63,9 +63,10 @@ class AIService:
         custom_query: Optional[str]
     ) -> Optional[Dict[str, Any]]:
         """Invokes Ollama API at /api/generate with strict JSON schema instructions."""
-        import os
         if os.getenv("TESTING") == "1":
             return None
+
+        extra_focus = f"\nAnalyst Focus / Custom Query: {custom_query}" if custom_query else ""
         prompt = f"""
 You are a Lead Cybersecurity Incident Responder analyzing an enterprise SIEM security alert.
 Alert Title: {alert.get('title')}
@@ -76,7 +77,7 @@ Target User: {alert.get('target_user')}
 Affected Server: {alert.get('server_id')}
 Description: {alert.get('description')}
 Evidence Log Count: {len(evidence_logs)}
-Sample Logs: {json.dumps(evidence_logs[:3], default=str)}
+Sample Logs: {json.dumps(evidence_logs[:3], default=str)}{extra_focus}
 
 Respond with a strictly formatted JSON object with the following keys:
 "summary": "1-2 sentence executive briefing",
@@ -87,7 +88,7 @@ Respond with a strictly formatted JSON object with the following keys:
 "recommended_mitigation": ["3 to 5 concrete step-by-step containment and remediation actions"]
 """
         try:
-            async with httpx.AsyncClient(timeout=4.0) as client:
+            async with httpx.AsyncClient(timeout=OLLAMA_TIMEOUT) as client:
                 res = await client.post(
                     f"{settings.OLLAMA_HOST}/api/generate",
                     json={
@@ -112,9 +113,11 @@ Respond with a strictly formatted JSON object with the following keys:
                         "is_fallback": False,
                         "analyzed_at": datetime.now(timezone.utc).isoformat()
                     }
+                siem_logger.warning(f"Ollama /api/generate returned HTTP {res.status_code}: {res.text[:300]}")
         except Exception as e:
-            siem_logger.info(f"Ollama local LLM unavailable or timed out ({e}). Seamlessly engaging expert security fallback.")
+            siem_logger.warning(f"Ollama investigation failed ({type(e).__name__}: {e}). Falling back to rules.")
             return None
+        return None
 
     def _generate_expert_fallback_analysis(
         self,
@@ -235,123 +238,131 @@ Respond with a strictly formatted JSON object with the following keys:
                 "analyzed_at": datetime.now(timezone.utc).isoformat()
             }
 
-    async def chat(self, user_message: str, history: List[Dict[str, str]] = None, alert_id: Optional[str] = None) -> Dict[str, Any]:
-        """Interactive security assistant chat endpoint."""
-        import os
+    async def chat(
+        self,
+        user_message: str,
+        history: Optional[List[Dict[str, str]]] = None,
+        alert_id: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """Interactive security assistant chat endpoint backed by Ollama."""
+        history = history or []
+        default_suggestions = [
+            "How to block attacker IP via iptables?",
+            "What is the MITRE technique for brute force?",
+            "How does SentinelGraph verify log integrity?",
+            "Explain the blast radius graph query"
+        ]
+
         if os.getenv("TESTING") == "1":
             reply = self._generate_chat_fallback(user_message, alert_id)
             return {
                 "response": reply,
                 "model_used": "Sentinel-Copilot-v1.0 (Embedded Knowledge Engine)",
                 "is_fallback": True,
-                "suggestions": [
-                    "How to block attacker IP via iptables?",
-                    "What is the MITRE technique for brute force?",
-                    "How does SentinelGraph verify log integrity?",
-                    "Explain the blast radius graph query"
-                ]
+                "suggestions": default_suggestions
             }
+
         context_str = ""
         if alert_id:
             alert = await alert_service.get_alert_by_id(alert_id)
             if alert:
-                context_str = f"Context Alert: {alert.get('title')} (Severity: {alert.get('severity')}, Attacker IP: {alert.get('source_ip')}, Target: {alert.get('target_user')}).\n"
+                context_str = (
+                    f"Alert context: title={alert.get('title')}, severity={alert.get('severity')}, "
+                    f"source_ip={alert.get('source_ip')}, target_user={alert.get('target_user')}, "
+                    f"server_id={alert.get('server_id')}, rule={alert.get('rule_name')}."
+                )
 
-        prompt = f"""
-System: You are SentinelGraph-AI Security Copilot, an elite SOC analyst assistant. Provide concise, highly actionable, technical cybersecurity guidance. Use MITRE ATT&CK references when appropriate.
-{context_str}
-User: {user_message}
-"""
-        # Try Ollama first
+        system_prompt = (
+            "You are SentinelGraph-AI Security Copilot, a technical SOC and NoSQL SIEM assistant. "
+            "Answer the user's exact question directly, accurately, and concisely in the same language as the user. "
+            "Do not use a fixed status template unless the user explicitly asks for telemetry or system status. "
+            "When an alert context is provided, reference it only when relevant."
+        )
+        if context_str:
+            system_prompt += f" {context_str}"
+
+        messages: List[Dict[str, str]] = [{"role": "system", "content": system_prompt}]
+        for turn in history[-8:]:
+            role = turn.get("role", "user")
+            content = turn.get("content", "")
+            if role in ("user", "assistant") and content:
+                messages.append({"role": role, "content": content})
+        messages.append({"role": "user", "content": user_message})
+
         try:
-            async with httpx.AsyncClient(timeout=4.0) as client:
+            async with httpx.AsyncClient(timeout=OLLAMA_TIMEOUT) as client:
                 res = await client.post(
-                    f"{settings.OLLAMA_HOST}/api/generate",
+                    f"{settings.OLLAMA_HOST}/api/chat",
                     json={
                         "model": settings.OLLAMA_MODEL,
-                        "prompt": prompt,
+                        "messages": messages,
                         "stream": False
                     }
                 )
                 if res.status_code == 200:
-                    reply = res.json().get("response", "")
-                    return {
-                        "response": reply,
-                        "model_used": settings.OLLAMA_MODEL,
-                        "is_fallback": False,
-                        "suggestions": [
-                            "Explain MITRE ATT&CK technique",
-                            "Suggest iptables firewall commands",
-                            "How to isolate this host",
-                            "Verify SHA-256 integrity"
-                        ]
-                    }
-        except Exception:
-            pass
+                    data = res.json()
+                    reply = (data.get("message") or {}).get("content") or data.get("response", "")
+                    if reply.strip():
+                        return {
+                            "response": reply.strip(),
+                            "model_used": settings.OLLAMA_MODEL,
+                            "is_fallback": False,
+                            "suggestions": default_suggestions
+                        }
+                siem_logger.warning(f"Ollama /api/chat returned HTTP {res.status_code}: {res.text[:300]}")
+        except Exception as e:
+            siem_logger.warning(f"Ollama chat failed ({type(e).__name__}: {e}). Falling back to local rules.")
 
-        # Resilient AI Copilot Knowledge Base Fallback
         reply = self._generate_chat_fallback(user_message, alert_id)
         return {
             "response": reply,
             "model_used": "Sentinel-Copilot-v1.0 (Embedded Knowledge Engine)",
             "is_fallback": True,
-            "suggestions": [
-                "How to block attacker IP via iptables?",
-                "What is the MITRE technique for brute force?",
-                "How does SentinelGraph verify log integrity?",
-                "Explain the blast radius graph query"
-            ]
+            "suggestions": default_suggestions
         }
 
     def _generate_chat_fallback(self, query: str, alert_id: Optional[str]) -> str:
         q = query.lower()
-        if "block" in q or "firewall" in q or "iptables" in q:
+        if any(k in q for k in ("block", "firewall", "iptables", "bloquer", "pare-feu")):
             return (
-                "**Recommended Firewall Containment Procedure:**\n\n"
-                "To immediately drop ingress traffic from the malicious IP at the Linux kernel firewall level, execute:\n"
+                "**Procédure pare-feu (Linux / iptables) :**\n\n"
                 "```bash\n"
-                "# Drop all TCP/UDP packets from attacker IP\n"
                 "sudo iptables -I INPUT -s <ATTACKER_IP> -j DROP\n"
                 "sudo ip6tables -I INPUT -s <ATTACKER_IPV6> -j DROP\n"
-                "# Save rules persistently\n"
                 "sudo netfilter-persistent save\n"
                 "```\n"
-                "If using AWS Security Groups or Cloudflare WAF, add the IP to the perimeter blocklist rule with high evaluation priority."
+                "Ajoutez également l'IP en priorité haute sur votre WAF/SG si applicable."
             )
-        elif "mitre" in q or "ttp" in q:
+        if any(k in q for k in ("mitre", "ttp", "attaque", "technique")):
             return (
-                "**MITRE ATT&CK Telemetry Mapping:**\n\n"
-                "- **T1110.001 (Password Guessing):** Adversary systematically guesses passwords against targeted accounts.\n"
-                "- **T1110.003 (Password Spraying):** Single password attempted against large volumes of usernames to avoid account lockouts.\n"
-                "- **T1548.003 (Sudo & Sudo Caching):** Elevation of privileges via sudo misconfigurations or unauthorized execution.\n"
-                "- **T1078 (Valid Accounts):** Leveraging stolen or leaked credentials to authenticate legitimate services.\n"
-                "- **T1046 (Network Service Discovery):** Scanning ports and services to enumerate exploitable attack surfaces."
+                "**Mapping MITRE ATT&CK :**\n\n"
+                "- **T1110.001** : Password Guessing (dictionnaire / force brute).\n"
+                "- **T1110.003** : Password Spraying (un mot de passe sur plusieurs comptes).\n"
+                "- **T1548.003** : Sudo and Sudo Caching (élévation de privilèges).\n"
+                "- **T1078** : Valid Accounts.\n"
+                "- **T1046** : Network Service Discovery."
             )
-        elif "integrity" in q or "sha" in q or "hash" in q:
+        if any(k in q for k in ("integrity", "sha", "hash", "intégrité")):
             return (
-                "**Cryptographic Log Integrity Architecture:**\n\n"
-                "SentinelGraph-AI enforces SHA-256 tamper-evident chaining on every ingested log:\n"
-                "1. Each log document computes a deterministic SHA-256 hash across canonical fields: `timestamp`, `source_ip`, `event_type`, `severity`, `server_id`, and `details`.\n"
-                "2. It incorporates `prev_hash` to create a tamper-evident audit chain.\n"
-                "3. Any modification to stored logs in MongoDB is detected in real time by the verification engine."
+                "**Intégrité des logs (SHA-256) :**\n\n"
+                "Chaque log calcule un hash SHA-256 sur ses champs canoniques chaîné à `prev_hash` pour détecter toute altération dans MongoDB."
             )
-        elif "graph" in q or "neo4j" in q or "blast radius" in q:
+        if any(k in q for k in ("graph", "neo4j", "blast radius", "graphe", "mongodb")):
             return (
-                "**Neo4j Graph Relationship Intelligence:**\n\n"
-                "In SentinelGraph-AI, Neo4j links security entities into a threat graph:\n"
-                "- `(:IP)-[:ATTEMPTED_LOGIN]->(:User)`\n"
-                "- `(:User)-[:TARGETED_ON]->(:Server)`\n"
-                "- `(:Alert)-[:INVOLVES_IP]->(:IP)`\n\n"
-                "Cypher queries evaluate graph traversal depth up to 3 hops to compute the incident *Blast Radius* and pinpoint repeated multi-target attackers across heterogeneous servers."
+                "**Architecture dual-tier & graphe :**\n\n"
+                "- **MongoDB** : logs bruts, séries temporelles et payloads haute cadence.\n"
+                "- **Neo4j** : relations `(:IP)-[:ATTEMPTED_LOGIN]->(:User)-[:TARGETED_ON]->(:Server)` et calcul du *Blast Radius* (jusqu'à 3 sauts)."
             )
-        else:
+        if any(k in q for k in ("faux positif", "false positive", "règle", "rule", "siem")):
             return (
-                "**SentinelGraph-AI Security Copilot Response:**\n\n"
-                f"I have reviewed your query: '{query}'. Based on current SIEM telemetry:\n\n"
-                "- Threat status: Active monitoring across servers.\n"
-                "- Detection Engine: 6 rules operational (Brute-Force, Unusual IP, Off-Hours, Privilege Escalation, Distributed Spraying, Lateral Scanning).\n"
-                "- Storage: Dual-tier NoSQL architecture (MongoDB for high-throughput time-series logs + Neo4j for relationship graph traversal).\n\n"
-                "Would you like me to generate firewall remediation rules, isolate a specific server, or inspect an alert's blast radius?"
+                "**Réduction des faux positifs & SIEM :**\n\n"
+                "Un SIEM centralise, normalise et corrèle les logs. Pour limiter les faux positifs sur les 6 règles : "
+                "fenêtres glissantes, *allowlists* (VPN, scanners, jobs batch), profils horaires par actif et corrélation multi-signaux."
             )
+        return (
+            f"Ollama est temporairement injoignable pour répondre à : « {query} » "
+            f"(contexte alerte : {alert_id or 'aucun'}). Vérifiez `OLLAMA_HOST` et les logs du service `backend`."
+        )
+
 
 ai_service = AIService()
