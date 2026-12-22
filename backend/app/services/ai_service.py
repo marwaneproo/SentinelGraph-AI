@@ -12,6 +12,7 @@ from backend.app.db.mongodb import mongo_manager
 OLLAMA_TIMEOUT = httpx.Timeout(connect=10.0, read=120.0, write=30.0, pool=10.0)
 
 
+
 class AIService:
     async def analyze_threat(self, alert_id: str, custom_query: Optional[str] = None) -> Dict[str, Any]:
         """
