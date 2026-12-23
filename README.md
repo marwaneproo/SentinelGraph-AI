@@ -5,6 +5,7 @@
   Turning Raw Security Events into Actionable Cyber Intelligence.
 </p>
 
+
 SentinelGraph-AI is an AI-powered Mini Security Information and Event Management (SIEM) platform designed to help organizations monitor their information systems, detect suspicious activities, investigate cyber threats, and transform security logs into actionable intelligence.
 
 By combining **log analytics, rule-based threat detection, graph-based investigation, and AI-assisted security analysis**, SentinelGraph-AI provides a unified environment for understanding security events and identifying potentially dangerous relationships across users, IP addresses, servers, and incidents.
