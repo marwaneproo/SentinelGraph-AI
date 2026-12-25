@@ -10,6 +10,12 @@ SentinelGraph-AI is an AI-powered Mini Security Information and Event Management
 
 By combining **log analytics, rule-based threat detection, graph-based investigation, and AI-assisted security analysis**, SentinelGraph-AI provides a unified environment for understanding security events and identifying potentially dangerous relationships across users, IP addresses, servers, and incidents.
 
+## 🎥 Démonstration vidéo (2 min)
+
+[![SentinelGraph-AI Demo](https://img.youtube.com/vi/FYNTH9I-oTw/maxresdefault.jpg)](https://youtu.be/FYNTH9I-oTw?si=Gdy8sFUuW9xr-80K)
+
+> ▶️ Click on the thumbnail to watch the full demonstration on YouTube.
+
 ---
 
 ## Project Screenshots
